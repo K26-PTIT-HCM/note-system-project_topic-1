@@ -1,18 +1,21 @@
 #ifndef NOTE_MANAGER_H
 #define NOTE_MANAGER_H
 
-#include <string>
 #include <map>
+#include <memory>
+#include "AbstractNote.h"
 
-struct Note {
-    std::string title;
-    std::string content;
+class NoteManager {
+private:
+    std::map<int, std::unique_ptr<AbstractNote>> notes;
+
+public:
+    void addNote(int id, std::unique_ptr<AbstractNote> note);
+    void showNotes() const;
+    void updateNote(int id, std::unique_ptr<AbstractNote> note);
+    void deleteNote(int id);
+    void searchNote(const std::string& keyword) const;
+    bool exists(int id) const;
 };
-
-void addNote(std::map<int, Note>& notes, int id, std::string title, std::string content);
-void showNotes(const std::map<int, Note>& notes);
-void updateNote(std::map<int, Note>& notes, int id, std::string title, std::string content);
-void deleteNote(std::map<int, Note>& notes, int id);
-void searchNote(const std::map<int, Note>& notes, std::string keyword);
 
 #endif

@@ -1,37 +1,80 @@
 #include "NoteManager.h"
 #include <iostream>
+#include <algorithm>
 #include <cctype>
 
-std::string toLower(std::string s) {
-    for (int i = 0; i < (int)s.size(); i++) {
-        s[i] = tolower(s[i]);
+void NoteManager::addNote(int id, std::unique_ptr<AbstractNote> note) {
+    if (note == nullptr || notes.find(id) != notes.end()) {
+        std::cout << "ID da ton tai hoac ghi chu khong hop le!\n";
+        return;
     }
-    return s;
+
+    notes[id] = std::move(note);
+    std::cout << "Them ghi chu thanh cong!\n";
 }
 
-void addNote(std::map<int, Note>& notes, int id, std::string title, std::string content) {
-    notes[id] = {title, content};
-}
+void NoteManager::showNotes() const {
+    if (notes.empty()) {
+        std::cout << "Chua co ghi chu!\n";
+        return;
+    }
 
-void showNotes(const std::map<int, Note>& notes) {
-    for (auto item : notes) {
-        std::cout << item.first << " - " << item.second.title << " - " << item.second.content << "\n";
+    for (const auto& item : notes) {
+        std::cout << "\nID: " << item.first << "\n";
+        item.second->display();
     }
 }
 
-void updateNote(std::map<int, Note>& notes, int id, std::string title, std::string content) {
-    notes[id] = {title, content};
+void NoteManager::updateNote(int id, std::unique_ptr<AbstractNote> note) {
+    auto it = notes.find(id);
+
+    if (it == notes.end() || note == nullptr) {
+        std::cout << "Khong tim thay ghi chu!\n";
+        return;
+    }
+
+    it->second = std::move(note);
+    std::cout << "Cap nhat ghi chu thanh cong!\n";
 }
 
-void deleteNote(std::map<int, Note>& notes, int id) {
-    notes.erase(id);
+void NoteManager::deleteNote(int id) {
+    if (notes.erase(id)) {
+        std::cout << "Xoa ghi chu thanh cong!\n";
+    } else {
+        std::cout << "Khong tim thay ghi chu!\n";
+    }
 }
 
-void searchNote(const std::map<int, Note>& notes, std::string keyword) {
-    keyword = toLower(keyword);
-    for (auto item : notes) {
-        if (toLower(item.second.title).find(keyword) != std::string::npos) {
-            std::cout << "Tim thay: " << item.first << " - " << item.second.title << "\n";
+void NoteManager::searchNote(const std::string& keyword) const {
+    std::string key = keyword;
+
+    std::transform(key.begin(), key.end(), key.begin(),
+        [](unsigned char c) {
+            return static_cast<char>(std::tolower(c));
+        });
+
+    bool found = false;
+
+    for (const auto& item : notes) {
+        std::string title = item.second->getTitle();
+
+        std::transform(title.begin(), title.end(), title.begin(),
+            [](unsigned char c) {
+                return static_cast<char>(std::tolower(c));
+            });
+
+        if (title.find(key) != std::string::npos) {
+            std::cout << "\nID: " << item.first << "\n";
+            item.second->display();
+            found = true;
         }
     }
+
+    if (!found) {
+        std::cout << "Khong tim thay ghi chu!\n";
+    }
+}
+
+bool NoteManager::exists(int id) const {
+    return notes.find(id) != notes.end();
 }
