@@ -7,7 +7,7 @@ using namespace std;
 
 class CodeNote : public AbstractNote {
     private:
-    string Language;
+    string language;
 
     public:
     CodeNote (string t, string c, string lang);
