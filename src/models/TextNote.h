@@ -1,10 +1,13 @@
-#include "TextNote.h"
-TextNote::TextNote(string t, string c)
-: AbstractNote(t,c) {
-}
-void TextNote::display() const {
-    cout <<"Tieu de:" << title <<
-    endl;
-    cout << "noi dung:" << content <<
-    endl;
-}
+#ifndef TEXTNOTE_H
+#define TEXTNOTE_H
+
+#include "AbstractNote.h"
+
+class TextNote : public AbstractNote {
+public:
+    TextNote(string t, string c);
+
+    void display() const override;
+};
+
+#endif
