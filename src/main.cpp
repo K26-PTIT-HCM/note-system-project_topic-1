@@ -1,6 +1,7 @@
 #include <iostream>
 #include <limits>
 #include <memory>
+#include <stdexcept>
 #include <string>
 
 #include "ConsoleUI.h"
@@ -9,6 +10,7 @@
 #include "ChecklistNote.h"
 #include "CodeNote.h"
 #include "EncryptedNote.h"
+#include "StatisticsService.h"
 
 using namespace std;
 
@@ -108,10 +110,14 @@ int main() {
                 cout << "Nhap mat khau: ";
                 getline(cin, password);
 
-                manager.addNote(
-                    id,
-                    make_unique<EncryptedNote>(title, content, password)
-                );
+                try {
+                    manager.addNote(
+                        id,
+                        make_unique<EncryptedNote>(title, content, password)
+                    );
+                } catch (const std::invalid_argument& e) {
+                    cout << e.what() << "\n";
+                }
                 break;
             }
 
@@ -166,23 +172,79 @@ int main() {
             manager.deleteNote(id);
             break;
 
-        case 6:
+        case 6: {
             cout << "\n===== STATISTICS =====\n";
-            cout << "Chuc nang thong ke can ket noi voi StatisticsService.\n";
-            break;
+            StatisticsService statsService;
+            NoteStatistics s = statsService.analyze(manager.getAllNotes());
 
-        case 7:
+            cout << "Tong so ghi chu: " << s.totalNotes << "\n";
+            cout << "Ghi chu thuong: " << s.plainNotes << "\n";
+            cout << "Ghi chu ma hoa: " << s.encryptedNotes << "\n";
+            cout << "Tong so tu: " << s.totalWords << "\n";
+            cout << "Trung binh tu/ghi chu: " << s.averageWords << "\n";
+            cout << "Tu xuat hien nhieu nhat: "
+                 << (s.mostFrequentWord.empty() ? "(khong co)" : s.mostFrequentWord) << "\n";
+            break;
+        }
+
+        case 7: {
             cout << "\n===== ENCRYPTED NOTES =====\n";
             cout << "Nhap ID ghi chu: ";
             cin >> id;
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
-            if (manager.exists(id)) {
-                cout << "Vui long su dung chuc nang xem ghi chu ma hoa.\n";
-            } else {
+            AbstractNote* base = manager.getNote(id);
+            if (base == nullptr) {
                 cout << "Khong tim thay ghi chu!\n";
+                break;
+            }
+
+            EncryptedNote* enc = dynamic_cast<EncryptedNote*>(base);
+            if (enc == nullptr) {
+                cout << "Ghi chu nay khong phai ghi chu ma hoa!\n";
+                break;
+            }
+
+            cout << "1. Xem noi dung\n";
+            cout << "2. Doi mat khau\n";
+            cout << "Chon: ";
+            int sub;
+            cin >> sub;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            string password;
+            cout << "Nhap mat khau: ";
+            getline(cin, password);
+
+            if (sub == 1) {
+                auto plain = enc->decrypt(password);
+                if (plain.has_value()) {
+                    cout << "Tieu de: " << enc->getTitle() << "\n";
+                    cout << "Noi dung: " << *plain << "\n";
+                } else {
+                    cout << "Sai mat khau!\n";
+                }
+            } else if (sub == 2) {
+                string newPassword;
+                cout << "Nhap mat khau moi: ";
+                getline(cin, newPassword);
+
+                string reason = EncryptedNote::checkPasswordStrength(newPassword);
+                if (!reason.empty()) {
+                    cout << reason << "\n";
+                    break;
+                }
+
+                if (enc->changePassword(password, newPassword)) {
+                    cout << "Doi mat khau thanh cong!\n";
+                } else {
+                    cout << "Mat khau cu khong dung!\n";
+                }
+            } else {
+                cout << "Lua chon khong hop le!\n";
             }
             break;
+        }
 
         case 0:
             cout << "Cam on ban da su dung Note System!\n";
