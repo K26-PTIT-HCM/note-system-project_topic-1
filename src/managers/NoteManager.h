@@ -3,6 +3,8 @@
 
 #include <map>
 #include <memory>
+#include <string>
+#include <vector>
 #include "AbstractNote.h"
 
 class NoteManager {
@@ -16,6 +18,8 @@ public:
     void deleteNote(int id);
     void searchNote(const std::string& keyword) const;
     bool exists(int id) const;
+    std::vector<const AbstractNote*> getAllNotes() const;
+    AbstractNote* getNote(int id) const;
 };
 
 #endif
