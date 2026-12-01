@@ -15,7 +15,10 @@ public:
 
     virtual void display() const = 0;
 
+    virtual std::string toCSV() const { return title + "," + content; }
+
     string getTitle() const;
+    string getContent() const;
 
     virtual ~AbstractNote();
 };
