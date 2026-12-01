@@ -78,3 +78,17 @@ void NoteManager::searchNote(const std::string& keyword) const {
 bool NoteManager::exists(int id) const {
     return notes.find(id) != notes.end();
 }
+
+std::vector<const AbstractNote*> NoteManager::getAllNotes() const {
+    std::vector<const AbstractNote*> result;
+    for (const auto& item : notes) {
+        result.push_back(item.second.get());
+    }
+    return result;
+}
+
+AbstractNote* NoteManager::getNote(int id) const {
+    auto it = notes.find(id);
+    if (it == notes.end()) return nullptr;
+    return it->second.get();
+}
